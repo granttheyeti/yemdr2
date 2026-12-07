@@ -1,4 +1,4 @@
-# yemdr
+# yemdr2
 
 A minimal, distraction-free EMDR-style bilateral visual stimulation web app built for phones in landscape mode.
 
@@ -15,13 +15,13 @@ A minimal, distraction-free EMDR-style bilateral visual stimulation web app buil
 
 ## Deploy on GitHub Pages
 
-This repo includes a GitHub Actions workflow (`.github/workflows/pages.yml`) that deploys the static site on every push to `main`.
+The app files are already on `main`. Enable Pages once:
 
-1. Merge to `main` (the Pages workflow tries to enable GitHub Actions Pages automatically).
-2. If the first deploy fails with “Pages site … Not Found”, open **Settings → Pages**, set **Source** to **GitHub Actions**, then re-run the failed workflow under the Actions tab.
-3. Confirm the **Deploy to GitHub Pages** workflow succeeds.
-
-The live app will be at `https://granttheyeti.github.io/yemdr2/`.
+1. Open [Settings → Pages](https://github.com/granttheyeti/yemdr2/settings/pages)
+2. Under **Build and deployment → Source**, choose either:
+   - **Deploy from a branch** → Branch **`main`** / folder **`/ (root)`** → **Save**, or
+   - **GitHub Actions**, then re-run the failed **Deploy to GitHub Pages** workflow under the Actions tab
+3. Wait a minute, then open `https://granttheyeti.github.io/yemdr2/`
 
 **Tip:** On your phone, open that URL → Share → **Add to Home Screen**. Launching from the home screen gives a true fullscreen experience with no browser chrome.
 
