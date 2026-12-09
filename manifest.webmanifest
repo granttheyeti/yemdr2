@@ -1,7 +1,7 @@
 {
-  "name": "yemdr",
-  "short_name": "yemdr",
-  "description": "Minimal full-screen bilateral visual stimulation web app.",
+  "name": "Yeti EMDR",
+  "short_name": "Yeti EMDR",
+  "description": "Distraction-free side-to-side motion for bilateral visual stimulation.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -1,22 +1,23 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "yemdr-settings-v1";
+  const STORAGE_KEY = "yemdr-settings-v2";
   const MIN_TIMING = 0.4;
   const MAX_TIMING = 3.0;
   const TIMING_STEP = 0.1;
 
   const BALL_SIZES = {
-    small: { preview: 22, session: 34 },
-    medium: { preview: 30, session: 48 },
-    large: { preview: 38, session: 64 }
+    small: { preview: 28, session: 44 },
+    medium: { preview: 36, session: 60 },
+    large: { preview: 46, session: 78 },
+    xlarge: { preview: 58, session: 100 }
   };
 
   const DEFAULT_SETTINGS = {
-    color: "neon-blue",
-    passDuration: 1.0,
-    size: "medium",
-    motion: "smooth"
+    theme: "dark",
+    passDuration: 0.8,
+    size: "large",
+    motion: "steady"
   };
 
   const state = {
@@ -33,6 +34,7 @@
   // Elements
   const homeScreen = document.getElementById("home-screen");
   const sessionScreen = document.getElementById("session-screen");
+  const previewCard = document.getElementById("preview-card");
   const previewTrack = document.getElementById("preview-track");
   const previewBall = document.getElementById("preview-ball");
   const previewSummary = document.getElementById("preview-summary");
@@ -41,13 +43,14 @@
   const sessionBall = document.getElementById("session-ball");
   const rotateOverlay = document.getElementById("rotate-overlay");
   const pauseOverlay = document.getElementById("pause-overlay");
+  const themeColorMeta = document.getElementById("theme-color-meta");
 
   const timingSlider = document.getElementById("timing-slider");
   const timingValue = document.getElementById("timing-value");
   const pauseTimingValue = document.getElementById("pause-timing-value");
-  const pauseColorDot = document.getElementById("pause-color-dot");
+  const pauseThemeDot = document.getElementById("pause-theme-dot");
 
-  const colorButtons = Array.from(document.querySelectorAll("[data-color]"));
+  const themeButtons = Array.from(document.querySelectorAll("[data-theme]"));
   const timingChips = Array.from(document.querySelectorAll("[data-timing]"));
   const sizeButtons = Array.from(document.querySelectorAll("[data-size]"));
   const motionButtons = Array.from(document.querySelectorAll("[data-motion]"));
@@ -57,7 +60,7 @@
   const exitBtn = document.getElementById("exit-btn");
   const fasterBtn = document.getElementById("faster-btn");
   const slowerBtn = document.getElementById("slower-btn");
-  const toggleColorBtn = document.getElementById("toggle-color-btn");
+  const toggleThemeBtn = document.getElementById("toggle-theme-btn");
   const rotateBackBtn = document.getElementById("rotate-back-btn");
   const allowPortraitBtn = document.getElementById("allow-portrait-btn");
 
@@ -68,18 +71,22 @@
     return Math.round(clamped * 10) / 10;
   }
 
+  function normalizeTheme(value) {
+    return value === "light" ? "light" : "dark";
+  }
+
   function loadSettings() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_SETTINGS };
       const parsed = JSON.parse(raw);
       return {
-        color: parsed.color === "white" ? "white" : "neon-blue",
+        theme: normalizeTheme(parsed.theme),
         passDuration: clampTiming(parsed.passDuration),
         size: Object.prototype.hasOwnProperty.call(BALL_SIZES, parsed.size)
           ? parsed.size
           : DEFAULT_SETTINGS.size,
-        motion: parsed.motion === "steady" ? "steady" : "smooth"
+        motion: parsed.motion === "smooth" ? "smooth" : "steady"
       };
     } catch {
       return { ...DEFAULT_SETTINGS };
@@ -111,25 +118,43 @@
     return !state.paused && !needsRotation();
   }
 
-  function applyBallStyle(el, diameterPx) {
-    el.classList.toggle("ball--white", state.settings.color === "white");
-    el.classList.toggle("ball--neon-blue", state.settings.color === "neon-blue");
+  function applyThemeClasses() {
+    const isDark = state.settings.theme === "dark";
+    previewCard.classList.toggle("theme-dark", isDark);
+    previewCard.classList.toggle("theme-light", !isDark);
+    sessionScreen.classList.toggle("theme-dark", isDark);
+    sessionScreen.classList.toggle("theme-light", !isDark);
+
+    previewBall.classList.toggle("ball--on-dark", isDark);
+    previewBall.classList.toggle("ball--on-light", !isDark);
+    sessionBall.classList.toggle("ball--on-dark", isDark);
+    sessionBall.classList.toggle("ball--on-light", !isDark);
+
+    pauseThemeDot.classList.toggle("mode-preview--dark", isDark);
+    pauseThemeDot.classList.toggle("mode-preview--light", !isDark);
+
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", isDark ? "#000000" : "#ffffff");
+    }
+  }
+
+  function applyBallSize(el, diameterPx) {
     el.style.width = `${diameterPx}px`;
     el.style.height = `${diameterPx}px`;
   }
 
   function syncUI() {
-    const { color, passDuration, size, motion } = state.settings;
+    const { theme, passDuration, size, motion } = state.settings;
     const formatted = formatSeconds(passDuration);
-    const colorLabel = color === "white" ? "White" : "Neon Blue";
+    const themeLabel = theme === "dark" ? "Dark" : "Light";
 
     timingSlider.value = passDuration.toFixed(1);
     timingValue.textContent = formatted;
     pauseTimingValue.textContent = formatted;
-    previewSummary.textContent = `${colorLabel} \u00B7 ${formatted} per pass`;
+    previewSummary.textContent = `${themeLabel} \u00B7 ${formatted} per pass`;
 
-    colorButtons.forEach((btn) => {
-      const selected = btn.dataset.color === color;
+    themeButtons.forEach((btn) => {
+      const selected = btn.dataset.theme === theme;
       btn.classList.toggle("is-selected", selected);
       btn.setAttribute("aria-checked", String(selected));
     });
@@ -151,12 +176,9 @@
       btn.setAttribute("aria-checked", String(selected));
     });
 
-    pauseColorDot.classList.toggle("swatch--white", color === "white");
-    pauseColorDot.classList.toggle("swatch--neon-blue", color === "neon-blue");
-
-    applyBallStyle(previewBall, BALL_SIZES[size].preview);
-    applyBallStyle(sessionBall, BALL_SIZES[size].session);
-
+    applyThemeClasses();
+    applyBallSize(previewBall, BALL_SIZES[size].preview);
+    applyBallSize(sessionBall, BALL_SIZES[size].session);
     renderBallPosition();
   }
 
@@ -334,8 +356,8 @@
     syncUI();
   }
 
-  function setColor(color) {
-    state.settings.color = color === "white" ? "white" : "neon-blue";
+  function setTheme(theme) {
+    state.settings.theme = normalizeTheme(theme);
     saveSettings();
     syncUI();
   }
@@ -348,14 +370,14 @@
   }
 
   function setMotion(motion) {
-    state.settings.motion = motion === "steady" ? "steady" : "smooth";
+    state.settings.motion = motion === "smooth" ? "smooth" : "steady";
     saveSettings();
     syncUI();
   }
 
   // Event Listeners
-  colorButtons.forEach((btn) => {
-    btn.addEventListener("click", () => setColor(btn.dataset.color));
+  themeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setTheme(btn.dataset.theme));
   });
 
   timingSlider.addEventListener("input", (event) => {
@@ -403,9 +425,9 @@
     setTiming(state.settings.passDuration + TIMING_STEP);
   });
 
-  toggleColorBtn.addEventListener("click", (event) => {
+  toggleThemeBtn.addEventListener("click", (event) => {
     event.stopPropagation();
-    setColor(state.settings.color === "white" ? "neon-blue" : "white");
+    setTheme(state.settings.theme === "dark" ? "light" : "dark");
   });
 
   rotateBackBtn.addEventListener("click", (event) => {

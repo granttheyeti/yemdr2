@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#000000" id="theme-color-meta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="yemdr">
-  <meta name="description" content="Minimal full-screen bilateral visual stimulation web app for mobile landscape mode.">
-  <title>yemdr</title>
+  <meta name="apple-mobile-web-app-title" content="Yeti EMDR">
+  <meta name="description" content="Distraction-free side-to-side motion for bilateral visual stimulation.">
+  <title>Yeti EMDR</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -19,42 +19,46 @@
   <main id="home-screen" class="home-screen" aria-label="Session setup">
     <div class="setup-shell">
       <header class="header">
-        <h1 class="brand">yemdr</h1>
-        <p class="subtitle">Distraction-free side-to-side motion for landscape mode.</p>
+        <h1 class="brand">Yeti EMDR</h1>
+        <p class="subtitle">Distraction-free side-to-side motion.</p>
       </header>
 
-      <section class="preview-card" aria-label="Live preview">
+      <section class="preview-card theme-dark" id="preview-card" aria-label="Live preview">
         <div id="preview-track" class="preview-track">
-          <div id="preview-ball" class="ball ball--neon-blue"></div>
+          <div id="preview-ball" class="ball ball--on-dark"></div>
         </div>
         <div class="preview-meta">
-          <span id="preview-summary">Neon Blue &middot; 1.0s per pass</span>
+          <span id="preview-summary">Dark &middot; 0.8s per pass</span>
         </div>
       </section>
 
       <section class="controls-card" aria-label="Session controls">
         <div class="control-group">
-          <span class="control-label">Ball Color</span>
-          <div class="color-options" role="radiogroup" aria-label="Ball color">
+          <span class="control-label">Mode</span>
+          <div class="theme-options" role="radiogroup" aria-label="Display mode">
             <button
               type="button"
-              class="color-option"
-              data-color="white"
-              role="radio"
-              aria-checked="false"
-            >
-              <span class="swatch swatch--white" aria-hidden="true"></span>
-              <span class="option-text">White</span>
-            </button>
-            <button
-              type="button"
-              class="color-option is-selected"
-              data-color="neon-blue"
+              class="theme-option is-selected"
+              data-theme="dark"
               role="radio"
               aria-checked="true"
             >
-              <span class="swatch swatch--neon-blue" aria-hidden="true"></span>
-              <span class="option-text">Neon Blue</span>
+              <span class="mode-preview mode-preview--dark" aria-hidden="true">
+                <span class="mode-preview-ball"></span>
+              </span>
+              <span class="option-text">Dark</span>
+            </button>
+            <button
+              type="button"
+              class="theme-option"
+              data-theme="light"
+              role="radio"
+              aria-checked="false"
+            >
+              <span class="mode-preview mode-preview--light" aria-hidden="true">
+                <span class="mode-preview-ball"></span>
+              </span>
+              <span class="option-text">Light</span>
             </button>
           </div>
         </div>
@@ -62,7 +66,7 @@
         <div class="control-group">
           <div class="control-row">
             <label class="control-label" for="timing-slider">Side-to-Side Timing</label>
-            <span id="timing-value" class="value-badge">1.0s</span>
+            <span id="timing-value" class="value-badge">0.8s</span>
           </div>
           <input
             id="timing-slider"
@@ -71,7 +75,7 @@
             min="0.4"
             max="3.0"
             step="0.1"
-            value="1.0"
+            value="0.8"
             aria-label="Seconds for one side-to-side pass"
           >
           <div class="slider-scale" aria-hidden="true">
@@ -79,10 +83,10 @@
             <span>Slower (3.0s)</span>
           </div>
           <div class="preset-row" role="group" aria-label="Timing presets">
-            <button type="button" class="chip" data-timing="0.6">Fast 0.6s</button>
-            <button type="button" class="chip" data-timing="1.0">Medium 1.0s</button>
-            <button type="button" class="chip" data-timing="1.5">Calm 1.5s</button>
-            <button type="button" class="chip" data-timing="2.2">Slow 2.2s</button>
+            <button type="button" class="chip" data-timing="0.5">Fast 0.5s</button>
+            <button type="button" class="chip" data-timing="0.8">Medium 0.8s</button>
+            <button type="button" class="chip" data-timing="1.2">Calm 1.2s</button>
+            <button type="button" class="chip" data-timing="1.8">Slow 1.8s</button>
           </div>
         </div>
 
@@ -91,16 +95,17 @@
             <span class="control-label">Ball Size</span>
             <div class="segmented" role="radiogroup" aria-label="Ball size">
               <button type="button" class="seg-btn" data-size="small" role="radio" aria-checked="false">S</button>
-              <button type="button" class="seg-btn is-selected" data-size="medium" role="radio" aria-checked="true">M</button>
-              <button type="button" class="seg-btn" data-size="large" role="radio" aria-checked="false">L</button>
+              <button type="button" class="seg-btn" data-size="medium" role="radio" aria-checked="false">M</button>
+              <button type="button" class="seg-btn is-selected" data-size="large" role="radio" aria-checked="true">L</button>
+              <button type="button" class="seg-btn" data-size="xlarge" role="radio" aria-checked="false">XL</button>
             </div>
           </div>
 
           <div class="control-group">
             <span class="control-label">Motion</span>
             <div class="segmented" role="radiogroup" aria-label="Motion style">
-              <button type="button" class="seg-btn is-selected" data-motion="smooth" role="radio" aria-checked="true">Smooth</button>
-              <button type="button" class="seg-btn" data-motion="steady" role="radio" aria-checked="false">Steady</button>
+              <button type="button" class="seg-btn" data-motion="smooth" role="radio" aria-checked="false">Smooth</button>
+              <button type="button" class="seg-btn is-selected" data-motion="steady" role="radio" aria-checked="true">Steady</button>
             </div>
           </div>
         </div>
@@ -113,9 +118,9 @@
     </div>
   </main>
 
-  <section id="session-screen" class="session-screen is-hidden" aria-label="EMDR session" aria-hidden="true">
+  <section id="session-screen" class="session-screen theme-dark is-hidden" aria-label="EMDR session" aria-hidden="true">
     <div id="session-track" class="session-track">
-      <div id="session-ball" class="ball ball--neon-blue"></div>
+      <div id="session-ball" class="ball ball--on-dark"></div>
     </div>
 
     <div id="rotate-overlay" class="overlay rotate-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Rotate device">
@@ -143,12 +148,14 @@
 
         <div class="quick-timing" aria-label="Adjust timing">
           <button id="faster-btn" type="button" class="icon-btn" aria-label="Faster pass">&minus;</button>
-          <span id="pause-timing-value" class="pause-timing-value">1.0s</span>
+          <span id="pause-timing-value" class="pause-timing-value">0.8s</span>
           <button id="slower-btn" type="button" class="icon-btn" aria-label="Slower pass">+</button>
         </div>
 
-        <button id="toggle-color-btn" type="button" class="icon-btn color-toggle-btn" aria-label="Switch ball color" title="Switch ball color">
-          <span id="pause-color-dot" class="swatch swatch--neon-blue" aria-hidden="true"></span>
+        <button id="toggle-theme-btn" type="button" class="icon-btn theme-toggle-btn" aria-label="Switch dark or light mode" title="Switch mode">
+          <span id="pause-theme-dot" class="mode-preview mode-preview--dark mode-preview--compact" aria-hidden="true">
+            <span class="mode-preview-ball"></span>
+          </span>
         </button>
 
         <div class="pause-divider" aria-hidden="true"></div>

@@ -4,13 +4,13 @@ A minimal, distraction-free EMDR-style bilateral visual stimulation web app buil
 
 ## Features
 
-- Pure black (`#000000`) full-screen experience with zero UI while running
-- Choice of **White** or **Neon Blue** ball
-- Adjustable side-to-side pass timing (`0.4s` – `3.0s`) with presets and live preview
-- Ball size (`S` / `M` / `L`) and motion curve (`Smooth` sine ease or `Steady` linear)
+- Full-screen experience with zero UI while running
+- **Dark** (black + white ball) or **Light** (white + black ball) mode
+- Side-to-side timing (`0.4s` – `3.0s`) with faster defaults and presets
+- Ball size (`S` / `M` / `L` / `XL`) and motion curve (`Steady` default, or `Smooth`)
 - Automatic landscape prompt in portrait orientation and safe-area awareness for phone notches / Dynamic Island
 - Screen Wake Lock support to keep the display on during a session
-- Tap anywhere while running to pause, fine-tune speed/color, or return to setup
+- Tap anywhere while running to pause, fine-tune speed/mode, or return to setup
 - Zero build step — static HTML, CSS, and JS with PWA support for Add to Home Screen
 
 ## Deploy on GitHub Pages
