@@ -13,6 +13,16 @@
     xlarge: { preview: 58, session: 100 }
   };
 
+  // Lamp diameter in CSS pixels, and how many lamp-spacings the bright cluster covers.
+  const LIGHT_LOOK = {
+    small: { preview: 5, session: 11, spread: 2.15 },
+    medium: { preview: 6, session: 14, spread: 3.1 },
+    large: { preview: 7, session: 18, spread: 4.15 },
+    xlarge: { preview: 9, session: 24, spread: 5.4 }
+  };
+
+  const THEME_ORDER = ["dark", "light", "lights"];
+
   const DEFAULT_SETTINGS = {
     theme: "dark",
     passDuration: 0.8,
@@ -37,10 +47,12 @@
   const previewCard = document.getElementById("preview-card");
   const previewTrack = document.getElementById("preview-track");
   const previewBall = document.getElementById("preview-ball");
+  const previewLights = document.getElementById("preview-lights");
   const previewSummary = document.getElementById("preview-summary");
 
   const sessionTrack = document.getElementById("session-track");
   const sessionBall = document.getElementById("session-ball");
+  const sessionLights = document.getElementById("session-lights");
   const rotateOverlay = document.getElementById("rotate-overlay");
   const pauseOverlay = document.getElementById("pause-overlay");
   const themeColorMeta = document.getElementById("theme-color-meta");
@@ -49,6 +61,10 @@
   const timingValue = document.getElementById("timing-value");
   const pauseTimingValue = document.getElementById("pause-timing-value");
   const pauseThemeDot = document.getElementById("pause-theme-dot");
+  const pauseThemeBall = pauseThemeDot.querySelector(".mode-preview-ball");
+  const pauseThemeLights = pauseThemeDot.querySelector(".mode-preview-lights");
+  const sizeLabel = document.getElementById("size-label");
+  const sizeGroup = document.getElementById("size-group");
 
   const themeButtons = Array.from(document.querySelectorAll("[data-theme]"));
   const timingChips = Array.from(document.querySelectorAll("[data-timing]"));
@@ -72,7 +88,13 @@
   }
 
   function normalizeTheme(value) {
-    return value === "light" ? "light" : "dark";
+    return THEME_ORDER.includes(value) ? value : "dark";
+  }
+
+  function themeLabel(theme) {
+    if (theme === "light") return "Light";
+    if (theme === "lights") return "Lights";
+    return "Dark";
   }
 
   function loadSettings() {
@@ -119,23 +141,41 @@
   }
 
   function applyThemeClasses() {
-    const isDark = state.settings.theme === "dark";
-    previewCard.classList.toggle("theme-dark", isDark);
-    previewCard.classList.toggle("theme-light", !isDark);
-    sessionScreen.classList.toggle("theme-dark", isDark);
-    sessionScreen.classList.toggle("theme-light", !isDark);
+    const theme = state.settings.theme;
+    const isLight = theme === "light";
+    const isLights = theme === "lights";
 
-    previewBall.classList.toggle("ball--on-dark", isDark);
-    previewBall.classList.toggle("ball--on-light", !isDark);
-    sessionBall.classList.toggle("ball--on-dark", isDark);
-    sessionBall.classList.toggle("ball--on-light", !isDark);
+    previewCard.classList.toggle("theme-dark", !isLight);
+    previewCard.classList.toggle("theme-light", isLight);
+    sessionScreen.classList.toggle("theme-dark", !isLight);
+    sessionScreen.classList.toggle("theme-light", isLight);
 
-    pauseThemeDot.classList.toggle("mode-preview--dark", isDark);
-    pauseThemeDot.classList.toggle("mode-preview--light", !isDark);
+    previewBall.classList.toggle("ball--on-dark", !isLight);
+    previewBall.classList.toggle("ball--on-light", isLight);
+    sessionBall.classList.toggle("ball--on-dark", !isLight);
+    sessionBall.classList.toggle("ball--on-light", isLight);
+
+    pauseThemeDot.classList.toggle("mode-preview--dark", theme === "dark");
+    pauseThemeDot.classList.toggle("mode-preview--light", isLight);
+    pauseThemeDot.classList.toggle("mode-preview--lights", isLights);
+    pauseThemeBall.classList.toggle("is-hidden", isLights);
+    pauseThemeLights.classList.toggle("is-hidden", !isLights);
 
     if (themeColorMeta) {
-      themeColorMeta.setAttribute("content", isDark ? "#000000" : "#ffffff");
+      themeColorMeta.setAttribute("content", isLight ? "#ffffff" : "#000000");
     }
+
+    applyStimulusVisibility();
+  }
+
+  function applyStimulusVisibility() {
+    const isLights = state.settings.theme === "lights";
+    const hideForRotate = state.mode === "session" && needsRotation();
+
+    previewBall.classList.toggle("is-hidden", isLights);
+    previewLights.classList.toggle("is-hidden", !isLights);
+    sessionBall.classList.toggle("is-hidden", isLights || hideForRotate);
+    sessionLights.classList.toggle("is-hidden", !isLights || hideForRotate);
   }
 
   function applyBallSize(el, diameterPx) {
@@ -146,12 +186,14 @@
   function syncUI() {
     const { theme, passDuration, size, motion } = state.settings;
     const formatted = formatSeconds(passDuration);
-    const themeLabel = theme === "dark" ? "Dark" : "Light";
+    const lightsMode = theme === "lights";
 
     timingSlider.value = passDuration.toFixed(1);
     timingValue.textContent = formatted;
     pauseTimingValue.textContent = formatted;
-    previewSummary.textContent = `${themeLabel} \u00B7 ${formatted} per pass`;
+    previewSummary.textContent = `${themeLabel(theme)} \u00B7 ${formatted} per pass`;
+    sizeLabel.textContent = lightsMode ? "Spread" : "Ball Size";
+    sizeGroup.setAttribute("aria-label", lightsMode ? "Glow spread" : "Ball size");
 
     themeButtons.forEach((btn) => {
       const selected = btn.dataset.theme === theme;
@@ -179,7 +221,7 @@
     applyThemeClasses();
     applyBallSize(previewBall, BALL_SIZES[size].preview);
     applyBallSize(sessionBall, BALL_SIZES[size].session);
-    renderBallPosition();
+    renderStimulus();
   }
 
   function updateSessionOverlays() {
@@ -195,8 +237,8 @@
 
     rotateOverlay.classList.toggle("is-hidden", !showRotate);
     pauseOverlay.classList.toggle("is-hidden", !showPause);
-    sessionBall.classList.toggle("is-hidden", showRotate);
     sessionScreen.classList.toggle("is-running", !showRotate && !showPause);
+    applyStimulusVisibility();
 
     if (!showRotate && !showPause) {
       requestWakeLock();
@@ -212,17 +254,107 @@
     return (1 - Math.cos(phase * Math.PI)) / 2;
   }
 
-  function renderBallPosition() {
-    const activeTrack = state.mode === "session" ? sessionTrack : previewTrack;
-    const activeBall = state.mode === "session" ? sessionBall : previewBall;
-    const diameter = BALL_SIZES[state.settings.size][state.mode === "session" ? "session" : "preview"];
+  function lightCountFor(width, dotPx) {
+    const spacing = Math.max(dotPx * 2.25, width < 520 ? 15 : 34);
+    const count = Math.round((width - dotPx) / spacing);
+    return Math.max(15, Math.min(28, count));
+  }
 
-    const trackWidth = activeTrack.clientWidth;
-    const travel = Math.max(0, trackWidth - diameter);
+  // 1 at the traveling peak, falling toward 0 at `spread` lamp-spacings away.
+  function peakBrightness(dist, spread) {
+    const x = dist / spread;
+    if (x >= 1) return 0;
+    const brightness = Math.pow(1 - x, 1.4);
+    return brightness < 0.045 ? 0 : brightness;
+  }
+
+  function drawLightBar(canvas, t, sizeKey, kind) {
+    const cssW = canvas.clientWidth;
+    const cssH = canvas.clientHeight;
+    if (cssW < 2 || cssH < 2) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(cssW * dpr);
+    const h = Math.round(cssH * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+
+    const look = LIGHT_LOOK[sizeKey];
+    const dot = look[kind] * dpr;
+    const count = lightCountFor(cssW, look[kind]);
+    const margin = Math.max(dot * 1.7, 8 * dpr);
+    const span = Math.max(1, w - margin * 2);
+    const y = h * 0.5;
+    const housing = dot * 0.46;
+    const lamps = [];
+
+    for (let i = 0; i < count; i++) {
+      const p = count === 1 ? 0.5 : i / (count - 1);
+      const dist = Math.abs(p - t) * (count - 1);
+      lamps.push({
+        x: margin + p * span,
+        b: peakBrightness(dist, look.spread)
+      });
+    }
+
+    for (let i = 0; i < lamps.length; i++) {
+      const lamp = lamps[i];
+      ctx.beginPath();
+      ctx.arc(lamp.x, y, housing, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.13)";
+      ctx.fill();
+    }
+
+    for (let i = 0; i < lamps.length; i++) {
+      const lamp = lamps[i];
+      if (lamp.b <= 0) continue;
+      const glowR = housing * (2.1 + lamp.b * 2.4);
+      const glow = ctx.createRadialGradient(lamp.x, y, housing * 0.2, lamp.x, y, glowR);
+      glow.addColorStop(0, `rgba(255, 255, 255, ${(0.42 * lamp.b).toFixed(3)})`);
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.beginPath();
+      ctx.fillStyle = glow;
+      ctx.arc(lamp.x, y, glowR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < lamps.length; i++) {
+      const lamp = lamps[i];
+      if (lamp.b <= 0) continue;
+      const core = housing * (0.92 + lamp.b * 0.22);
+      ctx.beginPath();
+      ctx.arc(lamp.x, y, core, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(0.2 + lamp.b * 0.8).toFixed(3)})`;
+      ctx.fill();
+    }
+  }
+
+  function renderStimulus() {
+    const inSession = state.mode === "session";
     const t = normalizedPosition(state.phase, state.settings.motion);
-    const x = t * travel;
 
-    activeBall.style.transform = `translate3d(${x.toFixed(2)}px, -50%, 0)`;
+    if (state.settings.theme === "lights") {
+      drawLightBar(
+        inSession ? sessionLights : previewLights,
+        t,
+        state.settings.size,
+        inSession ? "session" : "preview"
+      );
+      return;
+    }
+
+    const activeTrack = inSession ? sessionTrack : previewTrack;
+    const activeBall = inSession ? sessionBall : previewBall;
+    const diameter = BALL_SIZES[state.settings.size][inSession ? "session" : "preview"];
+    const travel = Math.max(0, activeTrack.clientWidth - diameter);
+    activeBall.style.transform = `translate3d(${(t * travel).toFixed(2)}px, -50%, 0)`;
   }
 
   function tick(timestamp) {
@@ -235,7 +367,7 @@
 
     if (isActivelyMoving()) {
       state.phase = (state.phase + dt / state.settings.passDuration) % 2;
-      renderBallPosition();
+      renderStimulus();
     }
 
     state.rafId = window.requestAnimationFrame(tick);
@@ -322,7 +454,7 @@
 
     tryEnterFullscreenAndLandscape();
     updateSessionOverlays();
-    renderBallPosition();
+    renderStimulus();
   }
 
   function exitSession() {
@@ -340,7 +472,7 @@
     homeScreen.classList.remove("is-hidden");
 
     updateSessionOverlays();
-    renderBallPosition();
+    renderStimulus();
   }
 
   function setPaused(paused) {
@@ -427,7 +559,8 @@
 
   toggleThemeBtn.addEventListener("click", (event) => {
     event.stopPropagation();
-    setTheme(state.settings.theme === "dark" ? "light" : "dark");
+    const current = THEME_ORDER.indexOf(state.settings.theme);
+    setTheme(THEME_ORDER[(current + 1) % THEME_ORDER.length]);
   });
 
   rotateBackBtn.addEventListener("click", (event) => {
@@ -440,7 +573,7 @@
     state.allowPortrait = true;
     state.lastTimestamp = 0;
     updateSessionOverlays();
-    renderBallPosition();
+    renderStimulus();
   });
 
   function handleViewportChange() {
@@ -449,7 +582,7 @@
       state.allowPortrait = false;
     }
     updateSessionOverlays();
-    renderBallPosition();
+    renderStimulus();
   }
 
   window.addEventListener("resize", handleViewportChange);
