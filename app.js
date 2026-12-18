@@ -15,16 +15,15 @@
 
   // Lamp diameter in CSS pixels, and how many lamp-spacings the bright cluster covers.
   const LIGHT_LOOK = {
-    small: { preview: 5, session: 11, spread: 2.15 },
-    medium: { preview: 6, session: 14, spread: 3.1 },
-    large: { preview: 7, session: 18, spread: 4.15 },
-    xlarge: { preview: 9, session: 24, spread: 5.4 }
+    small: { preview: 3.5, session: 7, spread: 2.2 },
+    medium: { preview: 4, session: 8, spread: 3.0 },
+    large: { preview: 4.5, session: 10, spread: 3.8 },
+    xlarge: { preview: 5.5, session: 12, spread: 4.8 }
   };
-
-  const THEME_ORDER = ["dark", "light", "lights"];
 
   const DEFAULT_SETTINGS = {
     theme: "dark",
+    stimulus: "ball",
     passDuration: 0.8,
     size: "large",
     motion: "steady"
@@ -61,12 +60,14 @@
   const timingValue = document.getElementById("timing-value");
   const pauseTimingValue = document.getElementById("pause-timing-value");
   const pauseThemeDot = document.getElementById("pause-theme-dot");
-  const pauseThemeBall = pauseThemeDot.querySelector(".mode-preview-ball");
-  const pauseThemeLights = pauseThemeDot.querySelector(".mode-preview-lights");
+  const pauseStimulusDot = document.getElementById("pause-stimulus-dot");
+  const pauseStimulusBall = pauseStimulusDot.querySelector(".mode-preview-ball");
+  const pauseStimulusLights = pauseStimulusDot.querySelector(".mode-preview-lights");
   const sizeLabel = document.getElementById("size-label");
   const sizeGroup = document.getElementById("size-group");
 
   const themeButtons = Array.from(document.querySelectorAll("[data-theme]"));
+  const stimulusButtons = Array.from(document.querySelectorAll("[data-stimulus]"));
   const timingChips = Array.from(document.querySelectorAll("[data-timing]"));
   const sizeButtons = Array.from(document.querySelectorAll("[data-size]"));
   const motionButtons = Array.from(document.querySelectorAll("[data-motion]"));
@@ -77,6 +78,7 @@
   const fasterBtn = document.getElementById("faster-btn");
   const slowerBtn = document.getElementById("slower-btn");
   const toggleThemeBtn = document.getElementById("toggle-theme-btn");
+  const toggleStimulusBtn = document.getElementById("toggle-stimulus-btn");
   const rotateBackBtn = document.getElementById("rotate-back-btn");
   const allowPortraitBtn = document.getElementById("allow-portrait-btn");
 
@@ -88,13 +90,11 @@
   }
 
   function normalizeTheme(value) {
-    return THEME_ORDER.includes(value) ? value : "dark";
+    return value === "light" ? "light" : "dark";
   }
 
-  function themeLabel(theme) {
-    if (theme === "light") return "Light";
-    if (theme === "lights") return "Lights";
-    return "Dark";
+  function normalizeStimulus(value) {
+    return value === "lights" ? "lights" : "ball";
   }
 
   function loadSettings() {
@@ -102,8 +102,10 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_SETTINGS };
       const parsed = JSON.parse(raw);
+      const legacyLights = parsed.theme === "lights";
       return {
-        theme: normalizeTheme(parsed.theme),
+        theme: normalizeTheme(legacyLights ? "dark" : parsed.theme),
+        stimulus: normalizeStimulus(legacyLights ? "lights" : parsed.stimulus),
         passDuration: clampTiming(parsed.passDuration),
         size: Object.prototype.hasOwnProperty.call(BALL_SIZES, parsed.size)
           ? parsed.size
@@ -141,9 +143,8 @@
   }
 
   function applyThemeClasses() {
-    const theme = state.settings.theme;
-    const isLight = theme === "light";
-    const isLights = theme === "lights";
+    const isLight = state.settings.theme === "light";
+    const isLights = state.settings.stimulus === "lights";
 
     previewCard.classList.toggle("theme-dark", !isLight);
     previewCard.classList.toggle("theme-light", isLight);
@@ -155,11 +156,10 @@
     sessionBall.classList.toggle("ball--on-dark", !isLight);
     sessionBall.classList.toggle("ball--on-light", isLight);
 
-    pauseThemeDot.classList.toggle("mode-preview--dark", theme === "dark");
+    pauseThemeDot.classList.toggle("mode-preview--dark", !isLight);
     pauseThemeDot.classList.toggle("mode-preview--light", isLight);
-    pauseThemeDot.classList.toggle("mode-preview--lights", isLights);
-    pauseThemeBall.classList.toggle("is-hidden", isLights);
-    pauseThemeLights.classList.toggle("is-hidden", !isLights);
+    pauseStimulusBall.classList.toggle("is-hidden", isLights);
+    pauseStimulusLights.classList.toggle("is-hidden", !isLights);
 
     if (themeColorMeta) {
       themeColorMeta.setAttribute("content", isLight ? "#ffffff" : "#000000");
@@ -169,7 +169,7 @@
   }
 
   function applyStimulusVisibility() {
-    const isLights = state.settings.theme === "lights";
+    const isLights = state.settings.stimulus === "lights";
     const hideForRotate = state.mode === "session" && needsRotation();
 
     previewBall.classList.toggle("is-hidden", isLights);
@@ -184,19 +184,27 @@
   }
 
   function syncUI() {
-    const { theme, passDuration, size, motion } = state.settings;
+    const { theme, stimulus, passDuration, size, motion } = state.settings;
     const formatted = formatSeconds(passDuration);
-    const lightsMode = theme === "lights";
+    const lightsMode = stimulus === "lights";
+    const themeName = theme === "light" ? "Light" : "Dark";
+    const lookName = lightsMode ? "Lights" : "White ball";
 
     timingSlider.value = passDuration.toFixed(1);
     timingValue.textContent = formatted;
     pauseTimingValue.textContent = formatted;
-    previewSummary.textContent = `${themeLabel(theme)} \u00B7 ${formatted} per pass`;
-    sizeLabel.textContent = lightsMode ? "Spread" : "Ball Size";
-    sizeGroup.setAttribute("aria-label", lightsMode ? "Glow spread" : "Ball size");
+    previewSummary.textContent = `${themeName} \u00B7 ${lookName} \u00B7 ${formatted} per pass`;
+    sizeLabel.textContent = lightsMode ? "Light Size" : "Ball Size";
+    sizeGroup.setAttribute("aria-label", lightsMode ? "Light size" : "Ball size");
 
     themeButtons.forEach((btn) => {
       const selected = btn.dataset.theme === theme;
+      btn.classList.toggle("is-selected", selected);
+      btn.setAttribute("aria-checked", String(selected));
+    });
+
+    stimulusButtons.forEach((btn) => {
+      const selected = btn.dataset.stimulus === stimulus;
       btn.classList.toggle("is-selected", selected);
       btn.setAttribute("aria-checked", String(selected));
     });
@@ -255,9 +263,9 @@
   }
 
   function lightCountFor(width, dotPx) {
-    const spacing = Math.max(dotPx * 2.25, width < 520 ? 15 : 34);
+    const spacing = Math.max(dotPx * 3.4, width < 520 ? 13 : 30);
     const count = Math.round((width - dotPx) / spacing);
-    return Math.max(15, Math.min(28, count));
+    return Math.max(16, Math.min(32, count));
   }
 
   // 1 at the traveling peak, falling toward 0 at `spread` lamp-spacings away.
@@ -268,7 +276,7 @@
     return brightness < 0.045 ? 0 : brightness;
   }
 
-  function drawLightBar(canvas, t, sizeKey, kind) {
+  function drawLightBar(canvas, t, sizeKey, kind, isLight) {
     const cssW = canvas.clientWidth;
     const cssH = canvas.clientHeight;
     if (cssW < 2 || cssH < 2) return;
@@ -289,10 +297,12 @@
     const look = LIGHT_LOOK[sizeKey];
     const dot = look[kind] * dpr;
     const count = lightCountFor(cssW, look[kind]);
-    const margin = Math.max(dot * 1.7, 8 * dpr);
+    const margin = Math.max(dot * 2.2, 8 * dpr);
     const span = Math.max(1, w - margin * 2);
     const y = h * 0.5;
-    const housing = dot * 0.46;
+    const housing = dot * 0.5;
+    const ink = isLight ? "17, 17, 17" : "255, 255, 255";
+    const offAlpha = isLight ? 0.16 : 0.14;
     const lamps = [];
 
     for (let i = 0; i < count; i++) {
@@ -308,30 +318,32 @@
       const lamp = lamps[i];
       ctx.beginPath();
       ctx.arc(lamp.x, y, housing, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.13)";
+      ctx.fillStyle = `rgba(${ink}, ${offAlpha})`;
       ctx.fill();
+    }
+
+    if (!isLight) {
+      for (let i = 0; i < lamps.length; i++) {
+        const lamp = lamps[i];
+        if (lamp.b <= 0) continue;
+        const glowR = housing * (1.5 + lamp.b * 1.1);
+        const glow = ctx.createRadialGradient(lamp.x, y, housing * 0.2, lamp.x, y, glowR);
+        glow.addColorStop(0, `rgba(${ink}, ${(0.34 * lamp.b).toFixed(3)})`);
+        glow.addColorStop(1, `rgba(${ink}, 0)`);
+        ctx.beginPath();
+        ctx.fillStyle = glow;
+        ctx.arc(lamp.x, y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     for (let i = 0; i < lamps.length; i++) {
       const lamp = lamps[i];
       if (lamp.b <= 0) continue;
-      const glowR = housing * (2.1 + lamp.b * 2.4);
-      const glow = ctx.createRadialGradient(lamp.x, y, housing * 0.2, lamp.x, y, glowR);
-      glow.addColorStop(0, `rgba(255, 255, 255, ${(0.42 * lamp.b).toFixed(3)})`);
-      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-      ctx.beginPath();
-      ctx.fillStyle = glow;
-      ctx.arc(lamp.x, y, glowR, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (let i = 0; i < lamps.length; i++) {
-      const lamp = lamps[i];
-      if (lamp.b <= 0) continue;
-      const core = housing * (0.92 + lamp.b * 0.22);
+      const core = housing * (0.94 + lamp.b * 0.16);
       ctx.beginPath();
       ctx.arc(lamp.x, y, core, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${(0.2 + lamp.b * 0.8).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${ink}, ${(offAlpha + lamp.b * (1 - offAlpha)).toFixed(3)})`;
       ctx.fill();
     }
   }
@@ -340,12 +352,13 @@
     const inSession = state.mode === "session";
     const t = normalizedPosition(state.phase, state.settings.motion);
 
-    if (state.settings.theme === "lights") {
+    if (state.settings.stimulus === "lights") {
       drawLightBar(
         inSession ? sessionLights : previewLights,
         t,
         state.settings.size,
-        inSession ? "session" : "preview"
+        inSession ? "session" : "preview",
+        state.settings.theme === "light"
       );
       return;
     }
@@ -494,6 +507,12 @@
     syncUI();
   }
 
+  function setStimulus(stimulus) {
+    state.settings.stimulus = normalizeStimulus(stimulus);
+    saveSettings();
+    syncUI();
+  }
+
   function setSize(size) {
     if (!Object.prototype.hasOwnProperty.call(BALL_SIZES, size)) return;
     state.settings.size = size;
@@ -510,6 +529,10 @@
   // Event Listeners
   themeButtons.forEach((btn) => {
     btn.addEventListener("click", () => setTheme(btn.dataset.theme));
+  });
+
+  stimulusButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setStimulus(btn.dataset.stimulus));
   });
 
   timingSlider.addEventListener("input", (event) => {
@@ -559,8 +582,12 @@
 
   toggleThemeBtn.addEventListener("click", (event) => {
     event.stopPropagation();
-    const current = THEME_ORDER.indexOf(state.settings.theme);
-    setTheme(THEME_ORDER[(current + 1) % THEME_ORDER.length]);
+    setTheme(state.settings.theme === "dark" ? "light" : "dark");
+  });
+
+  toggleStimulusBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setStimulus(state.settings.stimulus === "ball" ? "lights" : "ball");
   });
 
   rotateBackBtn.addEventListener("click", (event) => {

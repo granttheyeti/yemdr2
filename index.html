@@ -36,7 +36,7 @@
       <section class="controls-card" aria-label="Session controls">
         <div class="control-group">
           <span class="control-label">Mode</span>
-          <div class="theme-options" role="radiogroup" aria-label="Display mode">
+          <div class="theme-options" role="radiogroup" aria-label="Light or dark mode">
             <button
               type="button"
               class="theme-option is-selected"
@@ -44,9 +44,7 @@
               role="radio"
               aria-checked="true"
             >
-              <span class="mode-preview mode-preview--dark" aria-hidden="true">
-                <span class="mode-preview-ball"></span>
-              </span>
+              <span class="mode-preview mode-preview--dark" aria-hidden="true"></span>
               <span class="option-text">Dark</span>
             </button>
             <button
@@ -56,15 +54,31 @@
               role="radio"
               aria-checked="false"
             >
-              <span class="mode-preview mode-preview--light" aria-hidden="true">
+              <span class="mode-preview mode-preview--light" aria-hidden="true"></span>
+              <span class="option-text">Light</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Look</span>
+          <div class="theme-options" role="radiogroup" aria-label="White ball or lights">
+            <button
+              type="button"
+              class="theme-option is-selected"
+              data-stimulus="ball"
+              role="radio"
+              aria-checked="true"
+            >
+              <span class="mode-preview mode-preview--dark" aria-hidden="true">
                 <span class="mode-preview-ball"></span>
               </span>
-              <span class="option-text">Light</span>
+              <span class="option-text">White ball</span>
             </button>
             <button
               type="button"
               class="theme-option"
-              data-theme="lights"
+              data-stimulus="lights"
               role="radio"
               aria-checked="false"
             >
@@ -168,8 +182,12 @@
           <button id="slower-btn" type="button" class="icon-btn" aria-label="Slower pass">+</button>
         </div>
 
-        <button id="toggle-theme-btn" type="button" class="icon-btn theme-toggle-btn" aria-label="Switch visual mode" title="Switch mode">
-          <span id="pause-theme-dot" class="mode-preview mode-preview--dark mode-preview--compact" aria-hidden="true">
+        <button id="toggle-theme-btn" type="button" class="icon-btn theme-toggle-btn" aria-label="Switch light or dark mode" title="Switch mode">
+          <span id="pause-theme-dot" class="mode-preview mode-preview--dark mode-preview--compact" aria-hidden="true"></span>
+        </button>
+
+        <button id="toggle-stimulus-btn" type="button" class="icon-btn theme-toggle-btn" aria-label="Switch white ball or lights" title="Switch look">
+          <span id="pause-stimulus-dot" class="mode-preview mode-preview--dark mode-preview--compact" aria-hidden="true">
             <span class="mode-preview-ball"></span>
             <span class="mode-preview-lights is-hidden">
               <i></i><i></i><i></i><i></i><i></i>
