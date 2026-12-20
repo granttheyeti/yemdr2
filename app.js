@@ -15,10 +15,10 @@
 
   // Lamp diameter in CSS pixels, and how many lamp-spacings the bright cluster covers.
   const LIGHT_LOOK = {
-    small: { preview: 3.5, session: 7, spread: 2.2 },
-    medium: { preview: 4, session: 8, spread: 3.0 },
-    large: { preview: 4.5, session: 10, spread: 3.8 },
-    xlarge: { preview: 5.5, session: 12, spread: 4.8 }
+    small: { preview: 7, session: 14, spread: 2.2 },
+    medium: { preview: 9, session: 18, spread: 3.0 },
+    large: { preview: 12, session: 24, spread: 3.8 },
+    xlarge: { preview: 16, session: 32, spread: 4.8 }
   };
 
   const DEFAULT_SETTINGS = {
@@ -263,9 +263,15 @@
   }
 
   function lightCountFor(width, dotPx) {
-    const spacing = Math.max(dotPx * 3.4, width < 520 ? 13 : 30);
-    const count = Math.round((width - dotPx) / spacing);
-    return Math.max(16, Math.min(32, count));
+    const minCenterSpacing = dotPx * 1.45;
+    const margin = Math.max(dotPx * 2.2, 8);
+    const usable = Math.max(minCenterSpacing, width - margin * 2);
+    const maxFit = Math.max(2, Math.floor(usable / minCenterSpacing) + 1);
+
+    const preferredSpacing = Math.max(dotPx * 3.4, width < 520 ? 13 : 30);
+    const preferred = Math.round((width - dotPx) / preferredSpacing);
+    const minCount = Math.min(16, maxFit);
+    return Math.max(minCount, Math.min(32, preferred, maxFit));
   }
 
   // 1 at the traveling peak, falling toward 0 at `spread` lamp-spacings away.

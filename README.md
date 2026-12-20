@@ -6,7 +6,7 @@ A minimal, distraction-free EMDR-style bilateral visual stimulation web app buil
 
 - Full-screen experience with zero UI while running
 - **Dark** or **Light** background, chosen separately from the stimulus
-- **White ball**, or **Lights**: a fixed row of small lamps. In Lights the lamps stay put and a brightness peak travels left and right, brightest at the center and dimmer toward the edges
+- **White ball**, or **Lights**: a fixed row of lamps. In Lights the lamps stay put and a brightness peak travels left and right, brightest at the center and dimmer toward the edges
 - Side-to-side timing (`0.4s` – `3.0s`) with faster defaults and presets
 - Ball size, or light size (`S` / `M` / `L` / `XL`), and motion curve (`Steady` default, or `Smooth`)
 - Automatic landscape prompt in portrait orientation and safe-area awareness for phone notches / Dynamic Island
